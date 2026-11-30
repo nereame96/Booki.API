@@ -79,7 +79,7 @@ namespace Booki.API.Controllers
                 return BadRequest("The author does not exist.");
             }
 
-            var userExist = await context.Users.AnyAsync(a => a.Id == createBookDTO.AuthorId);
+            var userExist = await context.Users.AnyAsync(a => a.Id == createBookDTO.UserId);
 
             if (!userExist)
             {
@@ -102,9 +102,52 @@ namespace Booki.API.Controllers
 
             context.Add(book);
             await context.SaveChangesAsync();
-            return Ok();
+            return CreatedAtAction(nameof(Get), new { id = book.Id }, null);
 
         }
 
+        [HttpPut("{id:int}")]
+        public async Task<ActionResult> Put(int id, UpdateBookDTO updateBookDTO)
+        {
+            var book = await context.Books.FirstOrDefaultAsync(b => b.Id == id);
+
+            if(book is null)
+            {
+                return NotFound();
+            }
+
+            var authorExists = await context.Authors.AnyAsync(a => a.Id == updateBookDTO.AuthorId);
+            
+            if (!authorExists)
+            {
+                return BadRequest("The author does not exist.");
+            }
+
+            book.Title = updateBookDTO.Title;
+            book.AuthorId = updateBookDTO.AuthorId;
+            book.Pages = updateBookDTO.Pages;
+            book.Genre = updateBookDTO.Genre;
+            book.ReadingStatus = updateBookDTO.ReadingStatus;
+            book.Rating = updateBookDTO.Rating;
+            book.Notes = updateBookDTO.Notes;
+            book.StartDate = updateBookDTO.StartDate;
+            book.FinishDate = updateBookDTO.FinishDate;
+
+            await context.SaveChangesAsync();
+            return NoContent();
+        }
+
+        [HttpDelete("{id:int}")]
+        public async Task<ActionResult> Delete(int id)
+        {
+            var bookDeleted = await context.Books.Where(b => b.Id == id).ExecuteDeleteAsync();
+
+            if(bookDeleted == 0)
+            {
+                return NotFound();
+            }
+
+            return NoContent();
+        }
     }
 }
