@@ -1,10 +1,8 @@
 ﻿using Booki.API.DTOs;
 using Booki.API.Entities;
-using Booki.API.Enums;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Reflection;
-using System.Security.Cryptography.X509Certificates;
+
 
 namespace Booki.API.Controllers
 {
@@ -79,7 +77,7 @@ namespace Booki.API.Controllers
                 return BadRequest("The author does not exist.");
             }
 
-            var userExist = await context.Users.AnyAsync(a => a.Id == createBookDTO.UserId);
+            var userExist = await context.Users.AnyAsync(u => u.Id == createBookDTO.UserId);
 
             if (!userExist)
             {
